@@ -1,0 +1,7 @@
+name = "matchday-tracker-api"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+# Without a key the API serves realistic sample data, so everything works out of the box.
+# To use real data, get a free key at https://www.football-data.org/client/register and run:
+#   npx wrangler secret put FOOTBALL_DATA_TOKEN
