@@ -1,0 +1,33 @@
+# Deploys the API (Cloudflare Workers) and website (Cloudflare Pages), both on the free plan.
+# Turn on by adding repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
+# and setting the repository variable DEPLOY_CLOUDFLARE to "true". See README.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    if: ${{ vars.DEPLOY_CLOUDFLARE == 'true' }}
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Deploy API
+        working-directory: worker
+        run: npm ci && npx wrangler deploy
+      - name: Build website
+        working-directory: web
+        env:
+          NEXT_PUBLIC_API_BASE: ${{ vars.API_BASE_URL }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.WEB_BASE_URL }}
+        run: npm ci && npm run build
+      - name: Deploy website
+        working-directory: web
+        run: npx wrangler@4 pages deploy out --project-name "${{ vars.PAGES_PROJECT || 'matchday-tracker' }}" --branch main

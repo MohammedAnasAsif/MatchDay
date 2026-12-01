@@ -17,7 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Nav />
         <main className="shell">{children}</main>
         <footer className="footer">
-          Matchday Tracker is free and open source. Football data provided by{" "}
+          Matchday Tracker is free, with no ads or account needed. Football data provided by{" "}
           <a href="https://www.football-data.org" target="_blank" rel="noreferrer">football-data.org</a>.
         </footer>
       </body>
