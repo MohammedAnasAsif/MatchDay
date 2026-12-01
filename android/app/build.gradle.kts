@@ -30,18 +30,16 @@ android {
     // formations.json is shared with the website: bundle the shared/ folder as app assets.
     sourceSets["main"].assets.srcDir("../../shared")
 
+    // Release builds are signed with a key from environment variables when present (CI secrets),
+    // otherwise with the debug key so the APK can still be installed for testing.
+    val releaseKeystore = System.getenv("MATCHDAY_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
     signingConfigs {
-        // Release builds are signed with a key from environment variables when present (CI),
-        // otherwise with the debug key so the APK can still be installed for testing.
-        create("release") {
-            val keystore = System.getenv("MATCHDAY_KEYSTORE")
-            if (keystore != null && file(keystore).exists()) {
-                storeFile = file(keystore)
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = releaseKeystore
                 storePassword = System.getenv("MATCHDAY_KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("MATCHDAY_KEY_ALIAS")
                 keyPassword = System.getenv("MATCHDAY_KEY_PASSWORD")
-            } else {
-                initWith(getByName("debug"))
             }
         }
     }
@@ -51,7 +49,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
         }
     }
 
